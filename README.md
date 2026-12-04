@@ -120,7 +120,7 @@ Every change is a numbered patch, and a registry keeps one row per patch: the pr
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-upstream-dark.svg">
-  <img alt="Upstream: fixes and bug reports in mihomo and Xray-core" src="assets/banner-upstream-light.svg" width="100%">
+  <img alt="Upstream: fixes and reports in mihomo and Xray-core" src="assets/banner-upstream-light.svg" width="100%">
 </picture>
 
 <details>
@@ -128,7 +128,7 @@ Every change is a numbered patch, and a registry keeps one row per patch: the pr
 <br>
 
 - [**MetaCubeX/mihomo**](https://github.com/MetaCubeX/mihomo), 36k stars. Two fixes, both merged on November 29, 2026: the hysteria defragger now resets when FragCount doesn't match ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)), and vmess validates the websocket upgrade and the Hijacker before writing 101 ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)).
-- [**XTLS/Xray-core**](https://github.com/XTLS/Xray-core). Two bug reports: the HTTPUpgrade server drops payload bytes buffered while reading the upgrade request ([#7509](https://github.com/XTLS/Xray-core/issues/7509)), and the VLESS inbound applies the handshake timeout after the decryption handshake ([#7508](https://github.com/XTLS/Xray-core/issues/7508)). My fix for a client panic and out-of-bounds read on a buffered 101 response ([#7513](https://github.com/XTLS/Xray-core/pull/7513)) was folded by a maintainer into [#7511](https://github.com/XTLS/Xray-core/pull/7511), which is still open.
+- [**XTLS/Xray-core**](https://github.com/XTLS/Xray-core). A security report on the XMC finalmask: the RSA key was derived from the password with both primes reading one shared seed buffer, so for passwords of 33-40 bytes (a UUID included) the two primes were neighbours and the key factored at the first step of Fermat's method. Anyone who saw the server's public key could recover the private key and the shared secret. The maintainer credited the report ([#7455](https://github.com/XTLS/Xray-core/issues/7455#issuecomment-7240081698)), and the fix shipped in [#7456](https://github.com/XTLS/Xray-core/pull/7456), merged on November 30, 2026. Also two bug reports: the HTTPUpgrade server drops payload bytes buffered while reading the upgrade request ([#7509](https://github.com/XTLS/Xray-core/issues/7509)), and the VLESS inbound applies the handshake timeout after the decryption handshake ([#7508](https://github.com/XTLS/Xray-core/issues/7508)). My fix for a client panic and out-of-bounds read on a buffered 101 response ([#7513](https://github.com/XTLS/Xray-core/pull/7513)) was folded by a maintainer into [#7511](https://github.com/XTLS/Xray-core/pull/7511), which is still open.
 
 </details>
 

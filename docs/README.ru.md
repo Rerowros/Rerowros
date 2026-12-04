@@ -120,7 +120,7 @@ Windows 10/11. Интерфейс на Tauri работает без прав и
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-upstream-ru-dark.svg">
-  <img alt="Upstream: фиксы и баг-репорты в mihomo и Xray-core" src="../assets/banner-upstream-ru-light.svg" width="100%">
+  <img alt="Upstream: фиксы и отчёты в mihomo и Xray-core" src="../assets/banner-upstream-ru-light.svg" width="100%">
 </picture>
 
 <details>
@@ -128,7 +128,7 @@ Windows 10/11. Интерфейс на Tauri работает без прав и
 <br>
 
 - [**MetaCubeX/mihomo**](https://github.com/MetaCubeX/mihomo), 36k звёзд. Два фикса, оба смёржены 29 ноября 2026: defragger в hysteria теперь сбрасывается, если FragCount не совпал ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)), а vmess проверяет websocket upgrade и Hijacker до ответа 101 ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)).
-- [**XTLS/Xray-core**](https://github.com/XTLS/Xray-core). Два баг-репорта: сервер HTTPUpgrade теряет байты, которые пришли вместе с запросом на upgrade ([#7509](https://github.com/XTLS/Xray-core/issues/7509)), и VLESS inbound применяет таймаут рукопожатия уже после рукопожатия расшифровки ([#7508](https://github.com/XTLS/Xray-core/issues/7508)). Мой фикс паники клиента и чтения за границей буфера на ответе 101 ([#7513](https://github.com/XTLS/Xray-core/pull/7513)) мейнтейнер забрал в свой [#7511](https://github.com/XTLS/Xray-core/pull/7511), он пока открыт.
+- [**XTLS/Xray-core**](https://github.com/XTLS/Xray-core). Отчёт об уязвимости в XMC finalmask: RSA-ключ выводился из пароля так, что оба простых числа читали один общий буфер, и при паролях длиной 33-40 байт (UUID в том числе) они оказывались соседними, а ключ раскладывался на первом шаге метода Ферма. Любой, кто видел открытый ключ сервера, мог восстановить закрытый ключ и общий секрет. Мейнтейнер упомянул отчёт ([#7455](https://github.com/XTLS/Xray-core/issues/7455#issuecomment-7240081698)), исправление вошло в [#7456](https://github.com/XTLS/Xray-core/pull/7456), смержен 30 ноября 2026. Ещё два баг-репорта: сервер HTTPUpgrade теряет байты, которые пришли вместе с запросом на upgrade ([#7509](https://github.com/XTLS/Xray-core/issues/7509)), и VLESS inbound применяет таймаут рукопожатия уже после рукопожатия расшифровки ([#7508](https://github.com/XTLS/Xray-core/issues/7508)). Мой фикс паники клиента и чтения за границей буфера на ответе 101 ([#7513](https://github.com/XTLS/Xray-core/pull/7513)) мейнтейнер забрал в свой [#7511](https://github.com/XTLS/Xray-core/pull/7511), он пока открыт.
 
 </details>
 

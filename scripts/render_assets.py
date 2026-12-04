@@ -226,10 +226,10 @@ BANNERS = {
                [("9", "релизов"), ("~34k", "строк Go"), ("2", "PR в upstream")]),
     }),
     "upstream": ("pr", {
-        "en": ("Upstream cores", "Fixes and bug reports in mihomo and Xray-core",
-               [("2", "merged, mihomo"), ("2", "Xray bugs"), ("1", "Xray fix")]),
-        "ru": ("Upstream-ядра", "Фиксы и баг-репорты в mihomo и Xray-core",
-               [("2", "в mihomo"), ("2", "бага в Xray"), ("1", "фикс в Xray")]),
+        "en": ("Upstream cores", "Fixes and reports in mihomo and Xray-core",
+               [("2", "merged, mihomo"), ("1", "Xray vuln fixed"), ("2", "Xray bugs")]),
+        "ru": ("Upstream-ядра", "Фиксы и отчёты в mihomo и Xray-core",
+               [("2", "в mihomo"), ("1", "уязвимость Xray"), ("2", "бага в Xray")]),
     }),
     "clashfest": ("pr", {
         "en": ("Nemu-x/ClashFest", "Core contributor · open-source Android client · 265 stars",

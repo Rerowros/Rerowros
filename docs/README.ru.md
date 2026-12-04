@@ -10,17 +10,13 @@
 
 Пишу продакшен-софт целиком: Android-приложение, Windows-приложение с привилегированным сервисом на Rust, бэкенд и серверы за ними и общее для обоих приложений сетевое ядро. В open source — core contributor ClashFest, в свободное время делаю инструменты для AI-агентов.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Rerowros/Rerowros/output/stats-dark.svg">
-  <img alt="Activity over the last 12 months: contributions, streaks, merged PRs to other repos" src="https://raw.githubusercontent.com/Rerowros/Rerowros/output/stats-light.svg" width="100%">
-</picture>
 
 ## Приложения
 
 <a href="https://github.com/Rerowros/bpn-android-releases">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-android-ru-dark.svg">
-  <img alt="BadVPN for Android" src="../assets/banner-android-ru-light.svg" width="100%">
+  <img alt="VPN client for Android" src="../assets/banner-android-ru-light.svg" width="100%">
 </picture>
 </a>
 
@@ -33,15 +29,13 @@
 Форк [ClashFest](https://github.com/Nemu-x/ClashFest), где я core contributor, на [моём форке mihomo](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32). Подключение в одно нажатие, отдельный режим для мобильного интернета на белых списках, подписка из Telegram или по QR-коду. Обновления приходят с нашего сервера; все APK подписаны одним ключом, SHA-256 публикуется в релизе.
 
 <p>
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/01-home-on.png" width="23%" alt="Главная, VPN включён">
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/06-servers.png" width="23%" alt="Как подключаться">
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/07-servers-whitelist.png" width="23%" alt="Белые списки">
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/05-home-light.png" width="23%" alt="Светлая тема">
+  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/06-servers.png" width="32%" alt="Как подключаться">
+  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/07-servers-whitelist.png" width="32%" alt="Белые списки">
 </p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/android-connect-dark.svg">
-  <img alt="Tap to first request through the VPN: BadVPN 1.1.5 0.85 s, BadVPN 1.1.4 1.35 s, ClashFest 1.56 s, INCY 1.56 s" src="../assets/android-connect-light.svg" width="100%">
+  <img alt="Tap to first request through the VPN: my app 1.1.5 0.85 s, my app 1.1.4 1.35 s, ClashFest 1.56 s, INCY 1.56 s" src="../assets/android-connect-light.svg" width="100%">
 </picture>
 
 Ускорение в 1.1.5 дали две правки: убрано фиксированное ожидание 500 мс перед первой загрузкой конфига и повторная обработка уже проверенного конфига.
@@ -51,7 +45,7 @@
 <a href="https://github.com/Rerowros/bpn-releases">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-windows-ru-dark.svg">
-  <img alt="BPN for Windows" src="../assets/banner-windows-ru-light.svg" width="100%">
+  <img alt="VPN client for Windows" src="../assets/banner-windows-ru-light.svg" width="100%">
 </picture>
 </a>
 
@@ -65,7 +59,32 @@ Windows 10/11. Интерфейс на Tauri работает без прав и
 
 </details>
 
-## Под капотом
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-product-ru-dark.svg">
+  <img alt="The VPN service behind the apps" src="../assets/banner-product-ru-light.svg" width="100%">
+</picture>
+
+<details>
+<summary><b>Схема · что интересного в бэкенде</b></summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/service-architecture-dark.svg">
+  <img alt="How the service fits together: Telegram bot and Mini App, backend, VPN panel, clients, front node, exit node" src="../assets/service-architecture-light.svg" width="100%">
+</picture>
+
+Сервис за обоими приложениями: бэкенд на Next.js + Prisma/PostgreSQL, Telegram-бот на Python с Mini App, VPN-панель и ноды. На одном бэкенде работают несколько брендов.
+
+- Трафик считается на леджере с переносом остатка. Включали через shadow-валидацию, выкатку волнами и fail-closed гейты.
+- Платежи сверяются, а не принимаются на веру по вебхукам.
+- Админ-действия идут через outbox, поэтому повтор никогда не применится дважды.
+- Для мобильных сетей, где открыты только сайты из белого списка, — маршрут front-нода → exit.
+
+Публичные части: [правила маршрутизации](https://github.com/Rerowros/badvpn-routing) (для Mihomo, с CI-проверкой источников) и [server-checker](https://github.com/Rerowros/server-checker) (проверка доступности VPS и DPI).
+
+</details>
+
+## Сетевые ядра
 
 <a href="https://github.com/Rerowros/veles">
 <picture>
@@ -78,7 +97,7 @@ Windows 10/11. Интерфейс на Tauri работает без прав и
 <summary><b>Нумерованные патчи · матрица REALITY · замер XHTTP</b></summary>
 <br>
 
-[Veles](https://github.com/Rerowros/veles) это мой форк [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo), сетевое ядро Windows-приложения. Он вырос из пяти патчей, на которых до сих пор работает Android-приложение 1.1.x ([bpn/v1.19.32](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32)). 9 публичных релизов с 4 ноября по 1 декабря 2026, сейчас на v1.19.34. Около 34k добавленных строк Go и примерно 116 новых файлов с тестами, часть из них проверяет совместимость с настоящими бинарями Xray.
+[Veles](https://github.com/Rerowros/veles) это мой форк [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo), сетевое ядро Windows-приложения. Он вырос из пяти патчей, на которых до сих пор работает Android-приложение 1.1.x ([старая ветка](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32)). 9 публичных релизов с 4 ноября по 1 декабря 2026, сейчас на v1.19.34. Около 34k добавленных строк Go и примерно 116 новых файлов с тестами, часть из них проверяет совместимость с настоящими бинарями Xray.
 
 Каждая правка это нумерованный патч. В реестре по строке на патч: проблема, файлы, откуда код, тесты и условие, при котором патч можно убрать.
 
@@ -98,28 +117,18 @@ Windows 10/11. Интерфейс на Tauri работает без прав и
 
 </details>
 
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-product-ru-dark.svg">
-  <img alt="BPN — the service behind the apps" src="../assets/banner-product-ru-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-upstream-ru-dark.svg">
+  <img alt="Upstream: фиксы и баг-репорты в mihomo и Xray-core" src="../assets/banner-upstream-ru-light.svg" width="100%">
 </picture>
 
 <details>
-<summary><b>Схема · что интересного в бэкенде</b></summary>
+<summary><b>mihomo и Xray-core</b></summary>
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/bpn-architecture-dark.svg">
-  <img alt="How BPN fits together: Telegram bot and Mini App, backend, VPN panel, clients, front node, exit node" src="../assets/bpn-architecture-light.svg" width="100%">
-</picture>
-
-Сервис за обоими приложениями: бэкенд на Next.js + Prisma/PostgreSQL, Telegram-бот на Python с Mini App, VPN-панель и ноды. На одном бэкенде работают несколько брендов.
-
-- Трафик считается на леджере с переносом остатка. Включали через shadow-валидацию, выкатку волнами и fail-closed гейты.
-- Платежи сверяются, а не принимаются на веру по вебхукам.
-- Админ-действия идут через outbox, поэтому повтор никогда не применится дважды.
-- Для мобильных сетей, где открыты только сайты из белого списка, — маршрут front-нода → exit.
-
-Публичные части: [badvpn-routing](https://github.com/Rerowros/badvpn-routing) (правила Mihomo с CI-проверкой источников) и [server-checker](https://github.com/Rerowros/server-checker) (проверка доступности VPS и DPI).
+- [**MetaCubeX/mihomo**](https://github.com/MetaCubeX/mihomo), 36k звёзд. Два фикса, оба смёржены 29 ноября 2026: defragger в hysteria теперь сбрасывается, если FragCount не совпал ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)), а vmess проверяет websocket upgrade и Hijacker до ответа 101 ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)).
+- [**XTLS/Xray-core**](https://github.com/XTLS/Xray-core). Два баг-репорта: сервер HTTPUpgrade теряет байты, которые пришли вместе с запросом на upgrade ([#7509](https://github.com/XTLS/Xray-core/issues/7509)), и VLESS inbound применяет таймаут рукопожатия уже после рукопожатия расшифровки ([#7508](https://github.com/XTLS/Xray-core/issues/7508)). Мой фикс паники клиента и чтения за границей буфера на ответе 101 ([#7513](https://github.com/XTLS/Xray-core/pull/7513)) мейнтейнер забрал в свой [#7511](https://github.com/XTLS/Xray-core/pull/7511), он пока открыт.
 
 </details>
 
@@ -164,7 +173,7 @@ Open-source VPN-панель и нода. [21 смёрженный PR](https://g
 
 </details>
 
-Ещё в upstream: два фикса в [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) (36k★), оба смёржены 29 ноября 2026: паника в hysteria defragger ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)) и vmess, который отвечал 101 до проверки Hijacker ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)). На ревью в [ClashMetaForAndroid](https://github.com/MetaCubeX/ClashMetaForAndroid): граница локального управления ([#798](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/798)) и проверка Gradle-дистрибутива ([#799](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/799)).
+Ещё на ревью в [ClashMetaForAndroid](https://github.com/MetaCubeX/ClashMetaForAndroid): граница локального управления ([#798](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/798)) и проверка Gradle-дистрибутива ([#799](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/799)).
 
 ## Проекты
 
@@ -186,4 +195,4 @@ Open-source VPN-панель и нода. [21 смёрженный PR](https://g
 - [**sre-agent-bench**](https://github.com/Rerowros/sre-agent-bench) — AI-агенты по SSH чинят специально сломанный Ubuntu-сервер; внешний верификатор проверяет, что починка переживает SIGKILL и перезагрузку.
 - [**wiki-mcp**](https://github.com/Rerowros/wiki-mcp) — исследовательская вики, которую агенты ведут через proposal-ветки с проверкой, как удалённый MCP-сервер на Cloudflare Workers.
 
-<sub>Все картинки здесь генерируются кодом из [`scripts/`](../scripts); карточка активности перерисовывается каждый день через GitHub Actions.</sub>
+<sub>Все картинки здесь генерируются кодом из [`scripts/`](../scripts).</sub>

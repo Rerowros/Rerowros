@@ -10,17 +10,13 @@
 
 I write production software end to end: an Android app, a Windows app with a privileged Rust service, the backend and servers behind them, and the network core both apps share. In open source I'm a core contributor to ClashFest; on the side I build tools for AI agents.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Rerowros/Rerowros/output/stats-dark.svg">
-  <img alt="Activity over the last 12 months: contributions, streaks, merged PRs to other repos" src="https://raw.githubusercontent.com/Rerowros/Rerowros/output/stats-light.svg" width="100%">
-</picture>
 
 ## Apps
 
 <a href="https://github.com/Rerowros/bpn-android-releases">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-android-dark.svg">
-  <img alt="BadVPN for Android" src="assets/banner-android-light.svg" width="100%">
+  <img alt="VPN client for Android" src="assets/banner-android-light.svg" width="100%">
 </picture>
 </a>
 
@@ -33,15 +29,13 @@ I write production software end to end: an Android app, a Windows app with a pri
 A fork of [ClashFest](https://github.com/Nemu-x/ClashFest), where I'm a core contributor, running on [my mihomo fork](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32). One tap to connect, a separate mode for mobile networks that only allow whitelisted sites, and subscription import from Telegram or a QR code. Updates come from our own server; every APK is signed with the same key and its SHA-256 is published with the release.
 
 <p>
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/01-home-on.png" width="23%" alt="Home screen, VPN on">
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/06-servers.png" width="23%" alt="Connection modes">
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/07-servers-whitelist.png" width="23%" alt="Whitelist mode">
-  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/05-home-light.png" width="23%" alt="Light theme">
+  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/06-servers.png" width="32%" alt="Connection modes">
+  <img src="https://raw.githubusercontent.com/Rerowros/bpn-android-releases/main/screenshots/07-servers-whitelist.png" width="32%" alt="Whitelist mode">
 </p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/android-connect-dark.svg">
-  <img alt="Tap to first request through the VPN: BadVPN 1.1.5 0.85 s, BadVPN 1.1.4 1.35 s, ClashFest 1.56 s, INCY 1.56 s" src="assets/android-connect-light.svg" width="100%">
+  <img alt="Tap to first request through the VPN: my app 1.1.5 0.85 s, my app 1.1.4 1.35 s, ClashFest 1.56 s, INCY 1.56 s" src="assets/android-connect-light.svg" width="100%">
 </picture>
 
 The 1.1.5 speed-up came from two changes: no fixed 500 ms wait before the first config load, and no second pass over a config that was already validated.
@@ -51,7 +45,7 @@ The 1.1.5 speed-up came from two changes: no fixed 500 ms wait before the first 
 <a href="https://github.com/Rerowros/bpn-releases">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-windows-dark.svg">
-  <img alt="BPN for Windows" src="assets/banner-windows-light.svg" width="100%">
+  <img alt="VPN client for Windows" src="assets/banner-windows-light.svg" width="100%">
 </picture>
 </a>
 
@@ -65,7 +59,32 @@ Windows 10/11. The Tauri UI runs unprivileged and talks over IPC to a Rust servi
 
 </details>
 
-## Under the hood
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-product-dark.svg">
+  <img alt="The VPN service behind the apps" src="assets/banner-product-light.svg" width="100%">
+</picture>
+
+<details>
+<summary><b>Architecture diagram · what's interesting in the backend</b></summary>
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/service-architecture-dark.svg">
+  <img alt="How the service fits together: Telegram bot and Mini App, backend, VPN panel, clients, front node, exit node" src="assets/service-architecture-light.svg" width="100%">
+</picture>
+
+The service behind both apps: a Next.js + Prisma/PostgreSQL backend, a Python Telegram bot with a Mini App, a VPN panel and the nodes. Several brands run on the same backend.
+
+- Traffic is counted on a ledger with rollover. It went live behind shadow validation, a staged rollout and fail-closed gates.
+- Payments are reconciled, not taken on trust from webhooks.
+- Admin actions go through an outbox, so a retry never applies twice.
+- Mobile networks that only allow whitelisted destinations get front-node → exit routing.
+
+Public pieces: [routing rules](https://github.com/Rerowros/badvpn-routing) (Mihomo rulesets with source-checking CI) and [server-checker](https://github.com/Rerowros/server-checker) (VPS reachability and DPI checks).
+
+</details>
+
+## Network cores
 
 <a href="https://github.com/Rerowros/veles">
 <picture>
@@ -78,7 +97,7 @@ Windows 10/11. The Tauri UI runs unprivileged and talks over IPC to a Rust servi
 <summary><b>Numbered patches · REALITY matrix · XHTTP benchmark</b></summary>
 <br>
 
-[Veles](https://github.com/Rerowros/veles) is my fork of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo), the network core of the Windows app. It grew out of the five patches the Android app 1.1.x still runs on ([bpn/v1.19.32](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32)). 9 public releases from November 4 to December 1, 2026, now on v1.19.34. About 34k added lines of Go and around 116 new test files, some of them interop tests against real Xray binaries.
+[Veles](https://github.com/Rerowros/veles) is my fork of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo), the network core of the Windows app. It grew out of the five patches the Android app 1.1.x still runs on ([an older branch](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32)). 9 public releases from November 4 to December 1, 2026, now on v1.19.34. About 34k added lines of Go and around 116 new test files, some of them interop tests against real Xray binaries.
 
 Every change is a numbered patch, and a registry keeps one row per patch: the problem, the files, where the code came from, the tests and the condition for removing it.
 
@@ -98,28 +117,18 @@ Every change is a numbered patch, and a registry keeps one row per patch: the pr
 
 </details>
 
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-product-dark.svg">
-  <img alt="BPN — the service behind the apps" src="assets/banner-product-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-upstream-dark.svg">
+  <img alt="Upstream: fixes and bug reports in mihomo and Xray-core" src="assets/banner-upstream-light.svg" width="100%">
 </picture>
 
 <details>
-<summary><b>Architecture diagram · what's interesting in the backend</b></summary>
+<summary><b>mihomo and Xray-core</b></summary>
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/bpn-architecture-dark.svg">
-  <img alt="How BPN fits together: Telegram bot and Mini App, backend, VPN panel, clients, front node, exit node" src="assets/bpn-architecture-light.svg" width="100%">
-</picture>
-
-The service behind both apps: a Next.js + Prisma/PostgreSQL backend, a Python Telegram bot with a Mini App, a VPN panel and the nodes. Several brands run on the same backend.
-
-- Traffic is counted on a ledger with rollover. It went live behind shadow validation, a staged rollout and fail-closed gates.
-- Payments are reconciled, not taken on trust from webhooks.
-- Admin actions go through an outbox, so a retry never applies twice.
-- Mobile networks that only allow whitelisted destinations get front-node → exit routing.
-
-Public pieces: [badvpn-routing](https://github.com/Rerowros/badvpn-routing) (Mihomo rulesets with source-checking CI) and [server-checker](https://github.com/Rerowros/server-checker) (VPS reachability and DPI checks).
+- [**MetaCubeX/mihomo**](https://github.com/MetaCubeX/mihomo), 36k stars. Two fixes, both merged on November 29, 2026: the hysteria defragger now resets when FragCount doesn't match ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)), and vmess validates the websocket upgrade and the Hijacker before writing 101 ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)).
+- [**XTLS/Xray-core**](https://github.com/XTLS/Xray-core). Two bug reports: the HTTPUpgrade server drops payload bytes buffered while reading the upgrade request ([#7509](https://github.com/XTLS/Xray-core/issues/7509)), and the VLESS inbound applies the handshake timeout after the decryption handshake ([#7508](https://github.com/XTLS/Xray-core/issues/7508)). My fix for a client panic and out-of-bounds read on a buffered 101 response ([#7513](https://github.com/XTLS/Xray-core/pull/7513)) was folded by a maintainer into [#7511](https://github.com/XTLS/Xray-core/pull/7511), which is still open.
 
 </details>
 
@@ -164,7 +173,7 @@ Open-source VPN panel and node. [21 merged PRs](https://github.com/PasarGuard/pa
 
 </details>
 
-Also upstream: two fixes in [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) (36k★), both merged on November 29, 2026: a panic in the hysteria defragger ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)) and vmess answering 101 before the Hijacker check ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)). In review in [ClashMetaForAndroid](https://github.com/MetaCubeX/ClashMetaForAndroid): local control hardening ([#798](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/798)) and Gradle distribution verification ([#799](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/799)).
+Also in review in [ClashMetaForAndroid](https://github.com/MetaCubeX/ClashMetaForAndroid): local control hardening ([#798](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/798)) and Gradle distribution verification ([#799](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/799)).
 
 ## Projects
 
@@ -186,4 +195,4 @@ Syncs allow-listed chats into SQLite FTS5, with hybrid retrieval and local trans
 - [**sre-agent-bench**](https://github.com/Rerowros/sre-agent-bench) — AI agents repair a deliberately broken Ubuntu server over SSH; an external verifier checks that the fix survives SIGKILL and a reboot.
 - [**wiki-mcp**](https://github.com/Rerowros/wiki-mcp) — a research wiki that agents maintain through reviewed proposal branches, served as a remote MCP server on Cloudflare Workers.
 
-<sub>Every image here is generated from code in [`scripts/`](scripts); the activity card is re-rendered daily by GitHub Actions.</sub>
+<sub>Every image here is generated from code in [`scripts/`](scripts).</sub>

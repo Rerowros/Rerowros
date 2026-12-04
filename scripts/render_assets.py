@@ -202,21 +202,21 @@ def banner(kind, title, subtitle, stats, c):
 
 BANNERS = {
     "android": ("phone", {
-        "en": ("BadVPN for Android", "ClashFest fork on my mihomo core · Android 6+",
+        "en": ("VPN client for Android", "ClashFest fork on my mihomo core · Android 6+",
                [("0.85 s", "tap → VPN up"), ("0.2 s", "cold start"), ("599", "my commits")]),
-        "ru": ("BadVPN для Android", "Форк ClashFest на моём ядре mihomo · Android 6+",
+        "ru": ("VPN-клиент для Android", "Форк ClashFest на моём ядре mihomo · Android 6+",
                [("0.85 с", "нажатие → VPN"), ("0.2 с", "холодный старт"), ("599", "моих коммитов")]),
     }),
     "windows": ("laptop", {
-        "en": ("BPN for Windows", "Tauri UI → IPC → privileged Rust service",
+        "en": ("VPN client for Windows", "Tauri UI → IPC → privileged Rust service",
                [("26k", "lines of Rust"), ("163", "tests"), ("10/11", "Windows, x64")]),
-        "ru": ("BPN для Windows", "Tauri → IPC → привилегированный сервис на Rust",
+        "ru": ("VPN-клиент для Windows", "Tauri → IPC → привилегированный сервис на Rust",
                [("26k", "строк Rust"), ("163", "теста"), ("10/11", "Windows, x64")]),
     }),
     "product": ("stack", {
-        "en": ("BPN / BadVPN", "The service behind both apps · private",
+        "en": ("The VPN service", "Backend behind both apps · private",
                [("~220k", "lines of code"), ("1.5k", "commits"), ("530+", "test files")]),
-        "ru": ("BPN / BadVPN", "Сервис за обоими приложениями · приватный",
+        "ru": ("VPN-сервис", "Бэкенд за обоими приложениями · приватный",
                [("~220k", "строк кода"), ("1.5k", "коммитов"), ("530+", "файлов тестов")]),
     }),
     "mihomo": ("fork", {
@@ -224,6 +224,12 @@ BANNERS = {
                [("9", "releases"), ("~34k", "lines of Go"), ("2", "upstream PRs")]),
         "ru": ("Rerowros/veles", "Мой форк mihomo · ядро Windows-приложения · v1.19.34",
                [("9", "релизов"), ("~34k", "строк Go"), ("2", "PR в upstream")]),
+    }),
+    "upstream": ("pr", {
+        "en": ("Upstream cores", "Fixes and bug reports in mihomo and Xray-core",
+               [("2", "merged, mihomo"), ("2", "Xray bugs"), ("1", "Xray fix")]),
+        "ru": ("Upstream-ядра", "Фиксы и баг-репорты в mihomo и Xray-core",
+               [("2", "в mihomo"), ("2", "бага в Xray"), ("1", "фикс в Xray")]),
     }),
     "clashfest": ("pr", {
         "en": ("Nemu-x/ClashFest", "Core contributor · open-source Android client · 265 stars",
@@ -285,7 +291,7 @@ def arrow(x1, y1, x2, y2, c, strong=False):
 
 def architecture(c):
     H = 440
-    b = [heading(c, "How BPN fits together", "Private code · ~220k lines · 1.5k commits")]
+    b = [heading(c, "How the service fits together", "Private code · ~220k lines · 1.5k commits")]
     b.append(box(0, 78, 220, 156, "Telegram bot · Mini App", ["sign-up, payments", "support, referrals",
                                                                "several brands"], c, sub="Python · aiogram"))
     b.append(box(280, 78, 320, 156, "Backend", ["traffic ledger with rollover", "payments reconciled, not trusted",
@@ -314,7 +320,7 @@ def architecture(c):
     b.append(t(810, 394, "Internet", 15, c["ink"], 650, "middle"))
     for x1, x2 in ((228, 272), (458, 502), (688, 732)):
         b.append(arrow(x1, 366, x2, 366, c, strong=True))
-    return svg(W, H, "".join(b), "How BPN fits together: Telegram bot, backend, VPN panel, clients, front and exit nodes")
+    return svg(W, H, "".join(b), "How the service fits together: Telegram bot, backend, VPN panel, clients, front and exit nodes")
 
 
 # ---------------------------------------------------------------- REALITY matrix
@@ -378,7 +384,7 @@ def android_connect(c):
     H = 300
     b = [heading(c, "Tap “connect” → first request through the VPN",
                  "Seconds, lower is better · realme RMX8899, Android 16, Wi-Fi · measured over adb")]
-    rows = [("BadVPN 1.1.5", 0.85, "median of 5", c["acc"]), ("BadVPN 1.1.4", 1.35, "3 runs", c["acc_soft"]),
+    rows = [("My app 1.1.5", 0.85, "median of 5", c["acc"]), ("My app 1.1.4", 1.35, "3 runs", c["acc_soft"]),
             ("ClashFest", 1.56, "3 runs", c["bar2"]), ("INCY 3.7.0", 1.56, "3 runs", c["bar2"])]
     x0, scale, top = 130, 330.0, 74
     for v in (0, 0.5, 1.0, 1.5):
@@ -395,14 +401,14 @@ def android_connect(c):
                    c["faint"], max_w=W - 2))
     b.append(label(1, 276, "1.1.5 drops a 500 ms wait and a second config pass: separate session, 5 runs, "
                            "1.1.4 median 1.41 s.", c["faint"], max_w=W - 2))
-    return svg(W, H, "".join(b), "Time from tap to first request through the VPN: BadVPN 1.1.5 0.85 s, ClashFest and INCY 1.56 s")
+    return svg(W, H, "".join(b), "Time from tap to first request through the VPN: my app 1.1.5 0.85 s, ClashFest and INCY 1.56 s")
 
 
 def main():
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("*.svg"):
         old.unlink()
-    for name, fn in (("header", header), ("bpn-architecture", architecture), ("mihomo-reality", reality),
+    for name, fn in (("header", header), ("service-architecture", architecture), ("mihomo-reality", reality),
                      ("mihomo-xhttp", xhttp), ("android-connect", android_connect)):
         for theme, c in THEMES.items():
             (OUT / f"{name}-{theme}.svg").write_text(fn(c), encoding="utf-8")

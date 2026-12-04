@@ -61,27 +61,30 @@ The 1.1.5 speed-up came from two changes: no fixed 500 ms wait before the first 
 
 [![Windows release](https://img.shields.io/github/v/release/Rerowros/bpn-releases?label=installer&logo=windows&logoColor=white&color=171717&labelColor=000000&style=flat-square)](https://github.com/Rerowros/bpn-releases/releases/latest)
 
-Windows 10/11. The Tauri UI runs unprivileged and talks over IPC to a Rust service that owns the TUN interface and runs Mihomo on [my core fork](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32). Optional zapret + WinDivert for YouTube, Discord and games. Third-party binaries (mihomo, zapret, WinDivert) are downloaded on first connect and checked by hash, and the app updates itself. 25k lines of Rust, 158 tests. The source is private; installers are public.
+Windows 10/11. The Tauri UI runs unprivileged and talks over IPC to a Rust service that owns the TUN interface and runs Mihomo on [Veles, my core fork](https://github.com/Rerowros/veles). Optional zapret + WinDivert for YouTube, Discord and games. Third-party binaries (mihomo, zapret, WinDivert) are downloaded on first connect and checked by hash, and the app updates itself. About 26k lines of Rust, 163 tests. The source is private; installers are public.
 
 </details>
 
 ## Under the hood
 
-<a href="https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32">
+<a href="https://github.com/Rerowros/veles">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-mihomo-dark.svg">
-  <img alt="Rerowros/mihomo — network core fork" src="assets/banner-mihomo-light.svg" width="100%">
+  <img alt="Rerowros/veles — my mihomo fork" src="assets/banner-mihomo-light.svg" width="100%">
 </picture>
 </a>
 
 <details>
-<summary><b>The 5 patches · REALITY matrix · XHTTP benchmark</b></summary>
+<summary><b>Numbered patches · REALITY matrix · XHTTP benchmark</b></summary>
 <br>
 
-The network core both apps run on: an upstream [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) tag plus five small patches, moved to each new release by rebase. Every patch has tests and a written "remove when" condition; the REALITY and XHTTP changes are also tested against a real Xray binary ([BADVPN.md](https://github.com/Rerowros/mihomo/blob/bpn/v1.19.32/BADVPN.md)).
+[Veles](https://github.com/Rerowros/veles) is my fork of [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo), the network core of the Windows app. It grew out of the five patches the Android app 1.1.x still runs on ([bpn/v1.19.32](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32)). 9 public releases from November 4 to December 1, 2026, now on v1.19.34. About 34k added lines of Go and around 116 new test files, some of them interop tests against real Xray binaries.
 
-- **P1–P4, REALITY:** current Xray client version, Firefox 148 / Safari 26.3 uTLS fingerprints, opt-in X25519MLKEM768. Without them current Xray servers reject the client. Upstream declined the version change ([#3132](https://github.com/MetaCubeX/mihomo/issues/3132)) and is waiting for uTLS 1.9.0 ([#3193](https://github.com/MetaCubeX/mihomo/issues/3193)).
-- **P5, XHTTP:** uploads in packet-up mode are pipelined the way Xray does it, up to 8 requests in flight instead of one.
+Every change is a numbered patch, and a registry keeps one row per patch: the problem, the files, where the code came from, the tests and the condition for removing it.
+
+- **REALITY:** current Xray client version, fresh uTLS fingerprints, an ML-KEM client fingerprint. Without them current Xray servers reject the client. Upstream declined the version change ([#3132](https://github.com/MetaCubeX/mihomo/issues/3132)).
+- **XHTTP:** packet-up uploads are pipelined the way Xray does it. On the reproducible netem bench single-stream upload on the good profile goes from 55.4 to 84.8 Mbit/s, and p50 ping drops from 51.5 to 30.5 ms, the same as the Xray client.
+- **Server side:** an Xray-compatible gRPC API with users added at runtime and per-user limits.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/mihomo-reality-dark.svg">
@@ -150,15 +153,18 @@ Open-source Android client on mihomo and the base of my own Android app. [30 mer
 </a>
 
 <details>
-<summary><b>4 merged, 4 in review</b></summary>
+<summary><b>22 merged PRs, January to November 2026</b></summary>
 <br>
 
-Open-source VPN panel and node.
+Open-source VPN panel and node. [21 merged PRs](https://github.com/PasarGuard/panel/pulls?q=is%3Apr+author%3ARerowros+is%3Amerged) in the panel plus [node#47](https://github.com/PasarGuard/node/pull/47).
 
-- merged: Mihomo xHTTP subscription options ([panel#509](https://github.com/PasarGuard/panel/pull/509)), UTC-correct API dates ([panel#208](https://github.com/PasarGuard/panel/pull/208)), share-link fix ([panel#880](https://github.com/PasarGuard/panel/pull/880)), WireGuard log timestamps ([node#47](https://github.com/PasarGuard/node/pull/47))
-- in review: per-app routing and DNS editor ([panel#759](https://github.com/PasarGuard/panel/pull/759)), confirmed access revocation with node-sync fencing ([panel#756](https://github.com/PasarGuard/panel/pull/756)), node lifecycle hardening ([node#78](https://github.com/PasarGuard/node/pull/78)), atomic node updates with rollback ([scripts#25](https://github.com/PasarGuard/scripts/pull/25))
+- with 40 parallel `/sub` requests on PostgreSQL the panel returned 500 for 5-25 seconds; the cause was a DB pool deadlock ([panel#1219](https://github.com/PasarGuard/panel/pull/1219))
+- a dead KV handle after a NATS failure ([panel#1209](https://github.com/PasarGuard/panel/pull/1209))
+- Mihomo xHTTP subscription options ([panel#509](https://github.com/PasarGuard/panel/pull/509)), UTC-correct API dates ([panel#208](https://github.com/PasarGuard/panel/pull/208)), share-link fix ([panel#880](https://github.com/PasarGuard/panel/pull/880))
 
 </details>
+
+Also upstream: two fixes in [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) (36k★), both merged on November 29, 2026: a panic in the hysteria defragger ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)) and vmess answering 101 before the Hijacker check ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)). In review in [ClashMetaForAndroid](https://github.com/MetaCubeX/ClashMetaForAndroid): local control hardening ([#798](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/798)) and Gradle distribution verification ([#799](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/799)).
 
 ## Projects
 

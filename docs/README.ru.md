@@ -61,27 +61,30 @@
 
 [![Windows release](https://img.shields.io/github/v/release/Rerowros/bpn-releases?label=installer&logo=windows&logoColor=white&color=171717&labelColor=000000&style=flat-square)](https://github.com/Rerowros/bpn-releases/releases/latest)
 
-Windows 10/11. Интерфейс на Tauri работает без прав и через IPC управляет сервисом на Rust, который держит TUN и запускает Mihomo на [моём форке ядра](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32). Опционально zapret + WinDivert для YouTube, Discord и игр. Сторонние бинарники (mihomo, zapret, WinDivert) скачиваются при первом подключении и сверяются по хешу, приложение обновляется само. 25k строк Rust, 158 тестов. Код приватный, установщики публичные.
+Windows 10/11. Интерфейс на Tauri работает без прав и через IPC управляет сервисом на Rust, который держит TUN и запускает Mihomo на [Veles, моём форке ядра](https://github.com/Rerowros/veles). Опционально zapret + WinDivert для YouTube, Discord и игр. Сторонние бинарники (mihomo, zapret, WinDivert) скачиваются при первом подключении и сверяются по хешу, приложение обновляется само. Около 26k строк Rust, 163 теста. Код приватный, установщики публичные.
 
 </details>
 
 ## Под капотом
 
-<a href="https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32">
+<a href="https://github.com/Rerowros/veles">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/banner-mihomo-ru-dark.svg">
-  <img alt="Rerowros/mihomo — network core fork" src="../assets/banner-mihomo-ru-light.svg" width="100%">
+  <img alt="Rerowros/veles — мой форк mihomo" src="../assets/banner-mihomo-ru-light.svg" width="100%">
 </picture>
 </a>
 
 <details>
-<summary><b>5 патчей · матрица REALITY · замер XHTTP</b></summary>
+<summary><b>Нумерованные патчи · матрица REALITY · замер XHTTP</b></summary>
 <br>
 
-Сетевое ядро обоих приложений: тег upstream [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) плюс пять небольших патчей, которые переносятся ребейзом на каждый новый релиз. У каждого патча есть тесты и записанное условие «когда убрать»; правки REALITY и XHTTP дополнительно проверяются против настоящего бинаря Xray ([BADVPN.md](https://github.com/Rerowros/mihomo/blob/bpn/v1.19.32/BADVPN.md)).
+[Veles](https://github.com/Rerowros/veles) это мой форк [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo), сетевое ядро Windows-приложения. Он вырос из пяти патчей, на которых до сих пор работает Android-приложение 1.1.x ([bpn/v1.19.32](https://github.com/Rerowros/mihomo/tree/bpn/v1.19.32)). 9 публичных релизов с 4 ноября по 1 декабря 2026, сейчас на v1.19.34. Около 34k добавленных строк Go и примерно 116 новых файлов с тестами, часть из них проверяет совместимость с настоящими бинарями Xray.
 
-- **P1–P4, REALITY:** актуальная версия клиента Xray, отпечатки uTLS Firefox 148 / Safari 26.3, X25519MLKEM768 по опции. Без них свежие серверы Xray не пускают клиента. Upstream отказался менять версию ([#3132](https://github.com/MetaCubeX/mihomo/issues/3132)) и ждёт uTLS 1.9.0 ([#3193](https://github.com/MetaCubeX/mihomo/issues/3193)).
-- **P5, XHTTP:** отправка в режиме packet-up идёт конвейером, как в Xray: до 8 запросов одновременно вместо одного.
+Каждая правка это нумерованный патч. В реестре по строке на патч: проблема, файлы, откуда код, тесты и условие, при котором патч можно убрать.
+
+- **REALITY:** актуальная версия клиента Xray, свежие отпечатки uTLS, клиентский отпечаток с ML-KEM. Без них свежие серверы Xray не пускают клиента. Upstream отказался менять версию ([#3132](https://github.com/MetaCubeX/mihomo/issues/3132)).
+- **XHTTP:** отправка в режиме packet-up идёт конвейером, как в Xray. На воспроизводимом стенде netem отправка одним потоком на профиле good выросла с 55.4 до 84.8 Мбит/с, а p50 пинга упал с 51.5 до 30.5 мс, как у клиента Xray.
+- **Серверная часть:** gRPC API в формате Xray с добавлением пользователей на лету и лимитами на каждого.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/mihomo-reality-dark.svg">
@@ -150,15 +153,18 @@ Open-source Android-клиент на mihomo и основа моего Android-
 </a>
 
 <details>
-<summary><b>4 смёржено, 4 на ревью</b></summary>
+<summary><b>22 смёрженных PR, с января по ноябрь 2026</b></summary>
 <br>
 
-Open-source VPN-панель и нода.
+Open-source VPN-панель и нода. [21 смёрженный PR](https://github.com/PasarGuard/panel/pulls?q=is%3Apr+author%3ARerowros+is%3Amerged) в панель и [node#47](https://github.com/PasarGuard/node/pull/47).
 
-- смёржено: xHTTP-опции в подписках Mihomo ([panel#509](https://github.com/PasarGuard/panel/pull/509)), даты API в UTC ([panel#208](https://github.com/PasarGuard/panel/pull/208)), share-link ([panel#880](https://github.com/PasarGuard/panel/pull/880)), время в логах WireGuard ([node#47](https://github.com/PasarGuard/node/pull/47))
-- на ревью: редактор маршрутизации и DNS по приложениям ([panel#759](https://github.com/PasarGuard/panel/pull/759)), подтверждаемый отзыв доступа с fencing синхронизации нод ([panel#756](https://github.com/PasarGuard/panel/pull/756)), жизненный цикл ноды ([node#78](https://github.com/PasarGuard/node/pull/78)), атомарное обновление ноды с откатом ([scripts#25](https://github.com/PasarGuard/scripts/pull/25))
+- при 40 параллельных запросах `/sub` на PostgreSQL панель 5-25 секунд отдавала 500, причина была в deadlock пула БД ([panel#1219](https://github.com/PasarGuard/panel/pull/1219))
+- мёртвый KV-хэндл после отказа NATS ([panel#1209](https://github.com/PasarGuard/panel/pull/1209))
+- xHTTP-опции в подписках Mihomo ([panel#509](https://github.com/PasarGuard/panel/pull/509)), даты API в UTC ([panel#208](https://github.com/PasarGuard/panel/pull/208)), share-link ([panel#880](https://github.com/PasarGuard/panel/pull/880))
 
 </details>
+
+Ещё в upstream: два фикса в [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) (36k★), оба смёржены 29 ноября 2026: паника в hysteria defragger ([#3537](https://github.com/MetaCubeX/mihomo/pull/3537)) и vmess, который отвечал 101 до проверки Hijacker ([#3538](https://github.com/MetaCubeX/mihomo/pull/3538)). На ревью в [ClashMetaForAndroid](https://github.com/MetaCubeX/ClashMetaForAndroid): граница локального управления ([#798](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/798)) и проверка Gradle-дистрибутива ([#799](https://github.com/MetaCubeX/ClashMetaForAndroid/pull/799)).
 
 ## Проекты
 

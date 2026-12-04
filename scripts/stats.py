@@ -10,7 +10,7 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from render_assets import MONO, THEMES, W, frame, hline, svg, t, vline
+from render_assets import THEMES, W, dots, dotset, hline, label, svg
 
 LOGIN = os.environ.get("LOGIN", "Rerowros")
 QUERY = """
@@ -67,38 +67,43 @@ def card(cal, upstream, theme):
     c = THEMES[theme]
     days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     current, longest = streaks(days)
-    H = 280
-    b = [frame(W, H, c)]
-    stats = [(f"{cal['totalContributions']:,}", "contributions, last 12 months"),
-             (f"{current} days", "current streak"), (f"{longest} days", "longest streak"),
-             (str(upstream), "merged PRs to other repos")]
+    H = 300
+    b = []
+    stats = [(f"{cal['totalContributions']:,}", "contributions, 1 year"),
+             (f"{current} d", "current streak"), (f"{longest} d", "longest streak"),
+             (str(upstream), "PRs merged upstream")]
     cw = W / 4
     for k, (num, lab) in enumerate(stats):
-        x = k * cw
+        x = k * cw + (16 if k else 0)
         if k:
-            b.append(vline(x, 16, 74, c))
-        b.append(t(x + 20, 44, num, 22, c["text"] if k else c["accent"], 600))
-        b.append(t(x + 20, 64, lab, 12, c["muted"]))
-    b.append(hline(0, W, 90, c))
+            b.append(f'<line x1="{k * cw:g}" y1="4" x2="{k * cw:g}" y2="62" stroke="{c["line"]}"/>')
+        b.append(dots(x, 6, num, 3.6, c["acc"] if k == 0 else c["ink"]))
+        b.append(label(x, 44, lab, c["faint"], max_w=cw - 28))
+    b.append(hline(0, W, 82.5, c["line"]))
 
+    # Months as dot columns, like the site's DotChart: lit dots up to the value, the rest of the grid off
     data = months(days)
     peak = max(n for _, n in data) or 1
-    top, base, hmax = 112, 224, 92
-    step = (W - 40) / len(data)
-    bw = step * 0.56
+    rows, cols, pitch = 14, 4, 6.5
+    base = 238
+    step = W / len(data)
     for i, (key, n) in enumerate(data):
-        x = 20 + i * step + (step - bw) / 2
-        h = max(2, hmax * n / peak) if n else 0
         last = i == len(data) - 1
-        fill = c["accent2"] if last else c["accent"]
-        if h:
-            b.append(f'<rect x="{x:.1f}" y="{base - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{fill}"/>')
-        b.append(t(x + bw / 2, base - h - 6, f"{n:,}", 11, c["muted"], 500, "middle", MONO))
+        x0 = i * step + (step - cols * pitch) / 2
+        lit = max(1, round(rows * n / peak)) if n else 0
+        on, off = [], []
+        for r in range(rows):
+            for col in range(cols):
+                pt = (x0 + (col + .5) * pitch, base - (r + .5) * pitch)
+                (on if r < lit else off).append(pt)
+        b.append(dotset(off, 2.2, c["off"]))
+        if on:
+            b.append(dotset(on, 2.2, c["acc_soft"] if last else c["acc"]))
+        b.append(label(x0 + cols * pitch / 2, base - rows * pitch - 20, f"{n:,}", c["muted"], "middle"))
         month = date.fromisoformat(key + "-01")
-        b.append(t(x + bw / 2, base + 18, f"{month:%b}" + (" *" if last else ""), 11, c["faint"], 400, "middle", MONO))
-    b.append(hline(20, W - 20, base, c))
-    b.append(t(20, 266, "per month, private work counted (not shown) · * month so far · "
-                        f"updated {datetime.now(timezone.utc):%Y-%m-%d}", 11, c["faint"], 400, font=MONO))
+        b.append(label(x0 + cols * pitch / 2, base + 10, f"{month:%b}" + ("*" if last else ""), c["faint"], "middle"))
+    b.append(label(0, 280, "per month, private work counted (not shown) · * month so far · "
+                           f"updated {datetime.now(timezone.utc):%Y-%m-%d}", c["faint"], max_w=W))
     return svg(W, H, "".join(b), f"{cal['totalContributions']} contributions in the last year, "
                                  f"current streak {current} days, longest {longest} days")
 
